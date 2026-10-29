@@ -50,12 +50,11 @@
     background-color: var(--videoHeaderBackgroundColor);
     color: var(--videoHeaderTextColor);
     margin-bottom: 1.2rem;
-    padding-block: 0.25em; 
-    padding-inline-end: 0.25em; 
-    padding-inline-start: 0.5em;
-    display: flex;
+    padding-block: 0.25em;
+    padding-inline: 0.25em;
+    display: grid;
+    grid-template-columns: var(--videoHeaderLogoAreaWidth, 70px) minmax(0, 1fr) var(--videoHeaderLogoAreaWidth, 70px);
     align-items: center;
-    justify-items: center;
 }
 
 .video .videoheader {
@@ -64,6 +63,8 @@
     align-items: center;
     justify-content: center;
     flex-grow: 1;
+    min-width: 0;
+    text-align: center;
 }
 .video .eventlogo {
     display: flex;
@@ -74,9 +75,11 @@
     /* background-color:white; */
     background-size: contain;
     background-repeat: no-repeat;
-    width: 70px;
-    height: 70px;
+    width: var(--videoHeaderLogoSize, 70px);
+    min-width: var(--videoHeaderLogoSize, 70px);
+    height: var(--videoHeaderLogoSize, 70px);
     background-position: center;
+    justify-self: center;
 }
 
 .video .federationlogo {
@@ -88,10 +91,11 @@
     /* background-color:white; */
     background-size: contain;
     background-repeat: no-repeat;
-    width: 70px;
-    height: 70px;
-    margin-inline-end:5px;
+    width: var(--videoHeaderLogoSize, 70px);
+    min-width: var(--videoHeaderLogoSize, 70px);
+    height: var(--videoHeaderLogoSize, 70px);
     background-position: center;
+    justify-self: center;
 }
 
 /* table general parameters
@@ -108,6 +112,8 @@ table.results {
     --totalRankVisibility: visible;
     --sinclairVspacerWidth: 0;
     --sinclairVspacerVisibility: hidden;
+    --medalScoreWidth: 0;
+    --medalScoreVisibility: hidden;
     --sinclairWidth: 0;
     --sinclairVisibility: hidden;
     --sinclairRankWidth: 0;
@@ -145,12 +151,12 @@ table.results.sinclair {
     --sinclairVisibility: visible;
 }
 
-table.results.sinclair.sinclairRank {
+table.results.sinclairRank {
     --sinclairRankWidth: var(--liftResultWidth);
     --sinclairRankVisibility: visible;
 }
 
-table.results.sinclair.nosinclairRank {
+table.results.nosinclairRank {
     --sinclairRankWidth: 0;
     --sinclairRankVisibility: hidden;
 }
@@ -213,6 +219,10 @@ table.results tr td.club div.clubName {
     width: 100%;
     justify-content: space-around;
     flex-wrap: wrap;
+}
+
+table.results:has(td.club.flags.longTeam) tr td.club div.clubName {
+    justify-content: flex-start;
 }
 
 table.results tr td.club div.clubName div.ellipsis {
@@ -281,6 +291,14 @@ table.results tr td.club div.clubName div.ellipsis {
     background-color: var(--BackgroundColor);
     color: var(--TextColor);
     visibility: var(--birthVisibility);
+}
+
+/* body weight (feature switch displayBodyWeight) */
+:host table.results tr td.bodyWeight,
+:host table.results tr th.bodyWeight {
+    background-color: var(--BackgroundColor);
+    color: var(--TextColor);
+    visibility: var(--bodyWeightVisibility);
 }
 
 /* custom fields */
@@ -422,7 +440,6 @@ table.results tr td.club div.clubName div.ellipsis {
 
 /* grid layout */
 table {
-    /* use all available vertical space */
     flex: 1;
     display: grid;
     border-collapse: collapse;
@@ -437,6 +454,8 @@ table {
         var(--categoryWidth)
         /* birth */
         var(--birthWidth)
+        /* body weight */
+        var(--bodyWeightWidth)
         /* custom fields */
         var(--custom1Width) var(--custom2Width)
         /* team name */
@@ -456,6 +475,7 @@ table {
         /* total */
         var(--spacerWidth)
         var(--totalWidth)
+        var(--medalScoreWidth)
         /* one total rank per category */
         repeat(var(--nbRanks), var(--totalRankWidth))
         /* sinclair result */
@@ -641,6 +661,181 @@ td {
     display: none;
     align-self: center;
     z-index: 10;
+}
+
+/* Optional decision section below leaders/records (decisionSection feature switch) */
+.decisionSection {
+    order: 100;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    position: relative;
+    width: 100%;
+    --ds-light-width: 1.2em;
+    margin-block-start: 1.2rem;
+    padding-block: 0.2em;
+    background-color: var(--BackgroundColor);
+    font-size: var(--topRowFontSize);
+    gap: 1em;
+    box-sizing: border-box;
+}
+
+:host(.light) .decisionSection {
+    background-color: var(--pageBackgroundColor);
+    color: var(--pageTextColor);
+}
+
+:host(.light) .decisionSection .dsDecisionAthlete,
+:host(.light) .decisionSection .dsJuryMessage {
+    color: var(--pageTextColor);
+}
+
+.decisionSection .dsTimerSlot {
+    flex: 0 0 8ch;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    min-width: 8ch;
+    padding-inline-start: 0.5em;
+}
+
+.decisionSection .dsTimerSlot .timer {
+    display: flex;
+    align-items: center;
+    height: 1.5em;
+}
+
+.decisionSection .dsDecisionAthlete {
+    flex: 1 0 auto;
+    min-width: 0;
+    max-width: none;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 0.35em;
+    background-color: transparent;
+    color: var(--NameTextColor);
+    font-size: 0.667em;
+    font-weight: bold;
+    padding-inline: 0.15em;
+    padding-left: 1em;
+    padding-block: 0.1em;
+    height: calc(var(--ds-light-width) * 1.5);
+}
+
+.decisionSection .dsDecisionAthlete .dsDecisionStartNumber {
+    font-size: 78.75%;
+    font-weight: bold;
+    border-width: 0.2ex;
+    border-style: solid;
+    border-color: var(--startNumberBoxColor);
+    min-width: 1.5em;
+    display: flex;
+    justify-content: center;
+    align-self: center;
+}
+
+.decisionSection .dsDecisionAthlete .dsDecisionAthleteName {
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.25em;
+    font-size: 1.125em;
+}
+
+.decisionSection .dsDecisionAthlete .dsDecisionAthleteFullName {
+    white-space: nowrap;
+}
+
+.decisionSection .dsDecisionAthlete .dsDecisionAthleteParticipations {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.decisionSection .dsStopwatch {
+    color: white;
+}
+
+.decisionSection .dsBranding {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    font-weight: 100;
+    font-size: 1.6vh;
+    line-height: 1.25em;
+    padding: 0.25em 0.2em;
+    padding-inline-end: 0.75em;
+    opacity: 0.6;
+}
+
+.decisionSection .dsBranding .brandingLogo {
+    height: 1.25em;
+    margin-bottom: -0.2em;
+}
+
+.wrapper.dsActive .branding {
+    display: none !important;
+}
+
+.decisionSection .dsDecisions {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+}
+
+.decisionSection .dsRefereeSlot {
+    /* explicit width: Firefox ignores flex-basis in the parent's intrinsic size */
+    width: calc(var(--ds-light-width) / 0.273);
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(var(--ds-light-width) * 1.5);
+}
+
+.decisionSection .dsRefereeSlot decision-element {
+    width: 100%;
+    height: 100%;
+    --solo-decision-size: var(--ds-light-width);
+    --decision-border-width: 1px;
+}
+
+.decisionSection .dsJurySlot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4em;
+    height: calc(var(--ds-light-width) * 1.5);
+}
+
+.decisionSection .dsJurySlot .juryIcon {
+    width: var(--ds-light-width);
+    height: var(--ds-light-width);
+    color: gray;
+}
+
+.decisionSection .dsJurySlot .juryIcon.voted {
+    color: gray;
+}
+
+.decisionSection .dsJurySlot .juryIcon.white {
+    color: white;
+}
+
+.decisionSection .dsJurySlot .juryIcon.red {
+    color: red;
+}
+
+.decisionSection .dsJuryMessage {
+    flex: 0 0 auto;
+    color: var(--TextColor);
+    font-size: 0.85em;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
 .group {
@@ -940,4 +1135,54 @@ div.ellipsis {
 
 .recordNotification.none {
     z-index: -10;
+}
+
+
+/* Projected rank text in the decision section bottom bar */
+.decisionSection .dsProjectedRanksSlot {
+    font-size: var(--dsProjectedRankFontSize, 0.85em);
+}
+
+/* Overlay mode: no decision/timer active — text fills the full section and centers */
+.decisionSection .dsProjectedRanksSlot.pjOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+}
+
+/* Inline mode: decision lights active — text fills remaining space after the lights */
+.decisionSection .dsProjectedRanksSlot.pjInline {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* The medal score is independent of the championship best-athlete score. */
+table.results.medalScore {
+    --medalScoreWidth: min-content;
+    --medalScoreVisibility: visible;
+}
+:host table.results tr td.medalScore,
+:host table.results tr th.medalScore {
+    background-color: var(--BackgroundColor);
+    color: var(--TextColor);
+    visibility: var(--medalScoreVisibility);
+    min-width: var(--medalScoreWidth);
+}
+table.results.nomedalScore td.medalScore,
+table.results.nomedalScore th.medalScore {
+    padding: 0;
+    overflow: hidden;
+}
+
+:host table.results.noranks tr td.rank,
+:host table.results.noranks tr th.rank {
+    visibility: hidden;
+    padding: 0;
+    overflow: hidden;
 }

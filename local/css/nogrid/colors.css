@@ -7,6 +7,9 @@
     /* video header (same as page if no transparency) */
     --videoHeaderBackgroundColor: var(--pageBackgroundColor);
     --videoHeaderTextColor: var(--pageTextColor);
+    --videoTextColor: var(--pageTextColor);
+    --videoHeaderLogoSize: 100px;
+    --videoHeaderLogoAreaWidth: 100px;
 
     /* control record notification on scoreboard and attempt board.
        Set to 10 to show notifications, set to -10 if notifications not wanted */
