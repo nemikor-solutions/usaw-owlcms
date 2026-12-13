@@ -489,3 +489,16 @@
 .nextGroup {
     font-size: 4vh;
 }
+
+/************************************/
+/********** CUSTOMIZATIONS **********/
+/************************************/
+
+.wrapper {
+	--pageBackgroundColor: #000;
+}
+
+.attemptBoard .flag:has(img) > img,
+.attemptBoard .flagWithPicture:has(img) > img {
+	border: none;
+}
