@@ -27,7 +27,7 @@ async function clearLogs(quickStart: QuickStart): Promise<void> {
     }
 
     await Promise.all(
-        logFiles.map((file) => fs.unlink(path.join(logsPath, file)))
+        logFiles.map((file) => fs.rm(path.join(logsPath, file), { recursive: true }))
     );
 }
 
